@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>あいの栄養チェック（ドラフト）</title>
+<style>
+:root{
+  --bg:#F3EDE1; --tile:#FBF7EF; --green:#0F6E56; --green-soft:#DCE9E3;
+  --ink:#3A342B; --sub:#7A7264; --amber:#B45309; --amber-bg:#FDF0DC;
+  --red:#B4533A; --line:#E4DCCB;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.65;
+  padding-bottom:84px;}
+#draftBanner{position:sticky; top:0; z-index:50; background:var(--amber);
+  color:#fff; text-align:center; font-size:13px; font-weight:700; padding:6px 8px;}
+header{padding:18px 16px 6px; text-align:center;}
+header h1{font-size:21px; color:var(--green); letter-spacing:.06em;}
+header p{font-size:12.5px; color:var(--sub);}
+main{max-width:560px; margin:0 auto; padding:8px 14px 20px;}
+.card{background:var(--tile); border:1px solid var(--line); border-radius:16px;
+  padding:16px; margin:12px 0; box-shadow:0 1px 3px rgba(80,60,20,.06);}
+.card h2{font-size:17px; color:var(--green); margin-bottom:10px;}
+label{display:block; font-size:14px; color:var(--sub); margin:10px 0 3px;}
+input[type=number], select{width:100%; font-size:18px; padding:10px;
+  border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);}
+.radio-row{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+.radio-row label{display:flex; align-items:center; gap:8px; background:#fff;
+  border:1.5px solid var(--line); border-radius:10px; padding:10px; margin:0;
+  font-size:15px; color:var(--ink); cursor:pointer;}
+.radio-row input{transform:scale(1.3); accent-color:var(--green);}
+button.primary{width:100%; margin-top:14px; font-size:18px; font-weight:700;
+  background:var(--green); color:#fff; border:none; border-radius:12px;
+  padding:14px; cursor:pointer;}
+button.primary:active{opacity:.85;}
+.target-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+.target-item{background:#fff; border-radius:10px; padding:8px 10px; border:1px solid var(--line);}
+.target-item .tl{font-size:12px; color:var(--sub);}
+.target-item .tv{font-size:18px; font-weight:700; color:var(--green);}
+.rice-box{background:var(--green-soft); border-radius:12px; padding:12px; margin-top:10px;
+  text-align:center;}
+.rice-box .rv{font-size:24px; font-weight:800; color:var(--green);}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;}
+.tabs button{flex:1 1 21%; min-width:74px; font-size:13.5px; padding:8px 2px;
+  border:1.5px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; color:var(--ink);}
+.tabs button.on{background:var(--green); color:#fff; border-color:var(--green); font-weight:700;}
+.food-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.food-btn{background:#fff; border:1.5px solid var(--line); border-radius:12px;
+  padding:10px; text-align:left; cursor:pointer;}
+.food-btn .fn{font-size:15px; font-weight:700;}
+.food-btn .fs{display:inline-block; font-size:11px; background:var(--green-soft);
+  color:var(--green); border-radius:6px; padding:0 6px; margin-left:4px;}
+.food-btn .fu{font-size:12px; color:var(--sub);}
+.log-item{display:flex; align-items:center; gap:6px; background:#fff;
+  border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0;}
+.log-item .ln{flex:1; font-size:14.5px;}
+.log-item .lg{font-size:13px; color:var(--sub); min-width:64px; text-align:right;}
+.log-item button{width:34px; height:34px; font-size:18px; border-radius:8px;
+  border:1.5px solid var(--line); background:var(--tile); cursor:pointer; color:var(--ink);}
+.sticky-sum{position:fixed; bottom:56px; left:0; right:0; z-index:40;
+  background:var(--green); color:#fff; text-align:center; padding:7px;
+  font-size:14.5px; font-weight:700;}
+nav{position:fixed; bottom:0; left:0; right:0; z-index:45; display:flex;
+  background:#fff; border-top:1px solid var(--line);}
+nav button{flex:1; padding:10px 0 12px; border:none; background:none; font-size:13px;
+  color:var(--sub); cursor:pointer;}
+nav button.on{color:var(--green); font-weight:800;}
+nav button .ic{display:block; font-size:19px;}
+.meter{margin:14px 0 4px;}
+.meter .mh{display:flex; justify-content:space-between; font-size:14px;}
+.meter .mh .mn{font-weight:700;}
+.meter .mh .mp{color:var(--sub); font-size:12.5px;}
+.meter .bar{height:16px; background:#EDE6D6; border-radius:8px; overflow:hidden; margin-top:3px;}
+.meter .fill{height:100%; border-radius:8px; transition:width .4s;}
+.zone-ok{background:var(--green);} .zone-low{background:#C9A227;} .zone-high{background:var(--red);}
+.meter .msg{font-size:13px; color:var(--sub); margin-top:2px;}
+.pill{display:inline-block; font-size:11.5px; border-radius:8px; padding:1px 8px; margin-left:6px;}
+.pill.ok{background:var(--green-soft); color:var(--green);}
+.pill.low{background:#F6EFD8; color:#8a6d1a;}
+.pill.high{background:#F8E3DC; color:var(--red);}
+.units-box{background:var(--green-soft); border-radius:12px; padding:12px; text-align:center; margin-top:12px;}
+.units-box .uv{font-size:26px; font-weight:800; color:var(--green);}
+footer{max-width:560px; margin:8px auto 90px; padding:0 16px; font-size:11px; color:var(--sub);}
+#consent{position:fixed; inset:0; z-index:100; background:rgba(58,52,43,.55);
+  display:flex; align-items:center; justify-content:center; padding:16px;}
+#consent .box{background:var(--tile); border-radius:16px; padding:20px; max-width:480px;
+  max-height:86vh; overflow-y:auto;}
+#consent h2{color:var(--green); font-size:18px; margin-bottom:8px;}
+#consent li{margin:8px 0 8px 18px; font-size:14px;}
+.warn{background:var(--amber-bg); border-radius:10px; padding:10px; font-size:13.5px; margin:10px 0;}
+.hide{display:none !important;}
+small.src{color:var(--sub);}
+</style>
+</head>
+<body>
+<div id="draftBanner">⚠ データ照合前ドラフト（かおりさん検収前・配布禁止）</div>
+<header>
+  <h1>あいの栄養チェック</h1>
+  <p>きょう食べたものから、筋肉・骨・血管・代謝の「4つ同時」をチェック</p>
+</header>
+
+<div id="consent">
+  <div class="box">
+    <h2>はじめにお読みください</h2>
+    <ul>
+      <li>このアプリは、<b>一般の方向けの「食事のめやす」ツール</b>です。診断や治療ではありません。</li>
+      <li class="warn" style="list-style:none; margin-left:0;">⚠ <b>腎臓病などで、たんぱく質・カリウム・塩分の制限を受けている方へ。</b>このアプリは「しっかり摂る」方向でめやすを出します。必ず主治医・担当の管理栄養士さんの指示を優先してくださいね。</li>
+      <li>数値は「日本食品標準成分表（八訂）増補2023年（文部科学省）」に基づく<b>概算</b>です。</li>
+      <li>入力した内容は<b>この端末の中にだけ</b>保存されます（どこにも送信されません）。</li>
+    </ul>
+    <button class="primary" onclick="agree()">わかりました・はじめる</button>
+  </div>
+</div>
+
+<main>
+  <!-- 画面1: わたしの設定 -->
+  <section id="view-profile">
+    <div class="card">
+      <h2>① あなたのこと</h2>
+      <label>性別</label>
+      <div class="radio-row">
+        <label><input type="radio" name="sex" value="female" checked>女性</label>
+        <label><input type="radio" name="sex" value="male">男性</label>
+      </div>
+      <label>年齢</label><input type="number" id="age" min="30" max="90" placeholder="例: 52">
+      <label>身長（cm）</label><input type="number" id="height" min="120" max="200" placeholder="例: 155">
+      <label>体重（kg）</label><input type="number" id="weight" min="30" max="150" step="0.1" placeholder="例: 58">
+      <label>目標体重（kg・空欄でもOK）</label><input type="number" id="targetWeight" min="30" max="150" step="0.1" placeholder="空欄なら自動で計算します">
+      <label>ふだんの動き（活動強度）</label>
+      <div class="radio-row" id="activityRow">
+        <label><input type="radio" name="activity" value="0" checked>座っていることが多い（散歩・買い物くらい）</label>
+        <label><input type="radio" name="activity" value="1">立ち仕事や家事でよく動く</label>
+        <label><input type="radio" name="activity" value="2">体を動かす仕事・運動の習慣がある</label>
+      </div>
+      <button class="primary" onclick="saveProfile()">めやすを計算する</button>
+    </div>
+    <div class="card hide" id="targetCard">
+      <h2>あなたの1日のめやす</h2>
+      <div class="target-grid" id="targetGrid"></div>
+      <div class="rice-box">ごはんのめやす（1食）<div class="rv" id="riceVal">—</div>
+        <small class="src">主食早見表のロジックに基づく概算</small></div>
+      <p style="font-size:12.5px; color:var(--sub); margin-top:8px;">
+        たんぱく質は<b>1食17g（カードで5〜6単位）</b>が合言葉。3食に分けて摂るのがコツです。</p>
+    </div>
+  </section>
+
+  <!-- 画面2: きょうの記録 -->
+  <section id="view-log" class="hide">
+    <div class="card">
+      <h2>② きょう食べたもの</h2>
+      <p style="font-size:13px; color:var(--sub);">タップで追加。量は「よくある量」を1として増減できます。</p>
+      <div class="tabs" id="catTabs"></div>
+      <div class="food-grid" id="foodGrid"></div>
+    </div>
+    <div class="card">
+      <h2>きょうのリスト</h2>
+      <div id="logList"><p style="color:var(--sub); font-size:14px;">まだ何も記録されていません。</p></div>
+    </div>
+  </section>
+
+  <!-- 画面3: きょうの結果 -->
+  <section id="view-result" class="hide">
+    <div class="card">
+      <h2>③ きょうの結果（4つ同時チェック）</h2>
+      <div id="meters"></div>
+      <div class="units-box">カードで言うと…<div class="uv" id="unitsVal">0単位</div>
+        <div style="font-size:12.5px; color:var(--sub);">1単位＝たんぱく質3g（めやす：1食5〜6単位×3食）</div></div>
+    </div>
+    <div class="card" id="adviceCard"><h2>あいからひとこと</h2><div id="adviceBody"></div></div>
+  </section>
+</main>
+
+<div class="sticky-sum hide" id="stickySum"></div>
+<nav>
+  <button id="nav-profile" class="on" onclick="show('profile')"><span class="ic">👤</span>わたし</button>
+  <button id="nav-log" onclick="show('log')"><span class="ic">🍚</span>きょうの記録</button>
+  <button id="nav-result" onclick="show('result')"><span class="ic">📊</span>けっか</button>
+</nav>
+
+<footer>
+  <p>食品成分値：日本食品標準成分表（八訂）増補2023年（文部科学省）より引用／
+  ごはん量のめやす：石川県「自分の体に合ったご飯の量はどれくらい？」の考え方を参考に算出／
+  目標値：日本人の食事摂取基準（2025年版）を参照（※検収前・要照合）。</p>
+  <p>本アプリは通信を行いません。入力はこの端末のlocalStorageにのみ保存されます。 v0.1-draft</p>
+</footer>
+
+<script id="core">
+"use strict";
+/* ============================================================
+ * 決定論エンジン（純関数のみ・DOM非依存）
+ * 仕様: docs/app/02_engine_spec.md
+ * ============================================================ */
+
+/*__DATA_START__*/
+const FOOD_DB = [
+ {
+  "id": "10003",
+  "cat": "fish",
+  "name": "あじ(まあじ)",
+  "state": "生",
+  "usual": "中1尾180g(可食80g)",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 112.0,
+   "p": 19.7,
+   "f": 4.5,
+   "c": 0.1,
+   "salt": 0.3,
+   "k": 360.0,
+   "ca": 66.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10328",
+  "cat": "fish",
+  "name": "芝えび",
+  "state": "生",
+  "usual": "中1尾10g(可食5g)",
+  "usualG": 5.0,
+  "per100g": {
+   "kcal": 78.0,
+   "p": 18.7,
+   "f": 0.4,
+   "c": 0.1,
+   "salt": 0.6,
+   "k": 260.0,
+   "ca": 56.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10329",
+  "cat": "fish",
+  "name": "ブラックタイガー",
+  "state": "生",
+  "usual": "中1尾20g(可食15g)",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 77.0,
+   "p": 18.4,
+   "f": 0.3,
+   "c": 0.3,
+   "salt": 0.4,
+   "k": 230.0,
+   "ca": 67.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10376",
+  "cat": "fish",
+  "name": "カニ風味かまぼこ",
+  "state": "練り物",
+  "usual": "1本10g",
+  "usualG": 10.0,
+  "per100g": {
+   "kcal": 89.0,
+   "p": 12.1,
+   "f": 0.5,
+   "c": 9.2,
+   "salt": 2.2,
+   "k": 76.0,
+   "ca": 120.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10379",
+  "cat": "fish",
+  "name": "蒸しかまぼこ",
+  "state": "練り物",
+  "usual": "中1本300g",
+  "usualG": 300.0,
+  "per100g": {
+   "kcal": 93.0,
+   "p": 12.0,
+   "f": 0.9,
+   "c": 9.7,
+   "salt": 2.5,
+   "k": 110.0,
+   "ca": 25.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10388",
+  "cat": "fish",
+  "name": "魚肉ソーセージ",
+  "state": "練り物",
+  "usual": "1本120g",
+  "usualG": 120.0,
+  "per100g": {
+   "kcal": 158.0,
+   "p": 11.5,
+   "f": 7.2,
+   "c": 12.6,
+   "salt": 2.1,
+   "k": 70.0,
+   "ca": 100.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10134",
+  "cat": "fish",
+  "name": "鮭(しろさけ)",
+  "state": "生",
+  "usual": "切り身70g",
+  "usualG": 70.0,
+  "per100g": {
+   "kcal": 124.0,
+   "p": 22.3,
+   "f": 4.1,
+   "c": 0.1,
+   "salt": 0.2,
+   "k": 350.0,
+   "ca": 14.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10139",
+  "cat": "fish",
+  "name": "塩鮭",
+  "state": "生・塩",
+  "usual": "切り身50g",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 183.0,
+   "p": 22.4,
+   "f": 11.1,
+   "c": 0.1,
+   "salt": 1.8,
+   "k": 320.0,
+   "ca": 16.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10136",
+  "cat": "fish",
+  "name": "鮭",
+  "state": "焼き",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 160.0,
+   "p": 29.1,
+   "f": 5.1,
+   "c": 0.1,
+   "salt": 0.2,
+   "k": 440.0,
+   "ca": 19.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10154",
+  "cat": "fish",
+  "name": "さば",
+  "state": "生",
+  "usual": "切り身70g",
+  "usualG": 70.0,
+  "per100g": {
+   "kcal": 211.0,
+   "p": 20.6,
+   "f": 16.8,
+   "c": 0.3,
+   "salt": 0.3,
+   "k": 330.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10161",
+  "cat": "fish",
+  "name": "塩さば",
+  "state": "生・塩",
+  "usual": "切り身60g",
+  "usualG": 60.0,
+  "per100g": {
+   "kcal": 263.0,
+   "p": 26.2,
+   "f": 19.1,
+   "c": 0.1,
+   "salt": 1.8,
+   "k": 300.0,
+   "ca": 27.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10156",
+  "cat": "fish",
+  "name": "さば",
+  "state": "焼き(塩なし)",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 264.0,
+   "p": 25.2,
+   "f": 22.4,
+   "c": 0.4,
+   "salt": 0.3,
+   "k": 370.0,
+   "ca": 10.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10174",
+  "cat": "fish",
+  "name": "さんま",
+  "state": "焼き",
+  "usual": "中1尾100g(可食)",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 281.0,
+   "p": 23.3,
+   "f": 22.8,
+   "c": 0.2,
+   "salt": 0.3,
+   "k": 260.0,
+   "ca": 37.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10055",
+  "cat": "fish",
+  "name": "しらす干し(微乾燥品)",
+  "state": "加工(小魚)",
+  "usual": "大さじ1=5g",
+  "usualG": 5.0,
+  "per100g": {
+   "kcal": 113.0,
+   "p": 24.5,
+   "f": 2.1,
+   "c": 0.1,
+   "salt": 4.2,
+   "k": 170.0,
+   "ca": 280.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10361",
+  "cat": "fish",
+  "name": "たこ(まだこ)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 70.0,
+   "p": 16.1,
+   "f": 0.9,
+   "c": 0.2,
+   "salt": 1.0,
+   "k": 300.0,
+   "ca": 15.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10362",
+  "cat": "fish",
+  "name": "たこ",
+  "state": "ゆで",
+  "usual": "中足1本100g",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 91.0,
+   "p": 21.7,
+   "f": 0.7,
+   "c": 0.1,
+   "salt": 0.6,
+   "k": 240.0,
+   "ca": 19.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10205",
+  "cat": "fish",
+  "name": "たら(まだら)",
+  "state": "生",
+  "usual": "切り身80g",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 72.0,
+   "p": 17.6,
+   "f": 0.2,
+   "c": 0.1,
+   "salt": 0.3,
+   "k": 350.0,
+   "ca": 32.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10381",
+  "cat": "fish",
+  "name": "焼きちくわ",
+  "state": "練り物",
+  "usual": "1本100g",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 107.0,
+   "p": 13.2,
+   "f": 0.4,
+   "c": 13.3,
+   "salt": 2.5,
+   "k": 57.0,
+   "ca": 48.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10264",
+  "cat": "fish",
+  "name": "ツナ缶(油漬フレーク白)",
+  "state": "油漬",
+  "usual": "小1缶80g",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 279.0,
+   "p": 18.8,
+   "f": 23.6,
+   "c": 0.1,
+   "salt": 0.9,
+   "k": 190.0,
+   "ca": 2.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10385",
+  "cat": "fish",
+  "name": "はんぺん",
+  "state": "練り物",
+  "usual": "1枚100g",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 93.0,
+   "p": 9.9,
+   "f": 1.0,
+   "c": 11.4,
+   "salt": 1.5,
+   "k": 160.0,
+   "ca": 15.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10241",
+  "cat": "fish",
+  "name": "ぶり",
+  "state": "生",
+  "usual": "切り身80g",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 222.0,
+   "p": 21.4,
+   "f": 17.6,
+   "c": 0.3,
+   "salt": 0.1,
+   "k": 380.0,
+   "ca": 5.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10242",
+  "cat": "fish",
+  "name": "ぶり",
+  "state": "焼き",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 260.0,
+   "p": 26.2,
+   "f": 20.4,
+   "c": 0.3,
+   "salt": 0.1,
+   "k": 440.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "10253",
+  "cat": "fish",
+  "name": "まぐろ赤身",
+  "state": "生(刺身)",
+  "usual": "刺身1切れ10g",
+  "usualG": 10.0,
+  "per100g": {
+   "kcal": 115.0,
+   "p": 26.4,
+   "f": 1.4,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 380.0,
+   "ca": 5.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11186",
+  "cat": "meat",
+  "name": "ウインナー",
+  "state": "加工",
+  "usual": "1本20g",
+  "usualG": 20.0,
+  "per100g": {
+   "kcal": 319.0,
+   "p": 11.5,
+   "f": 30.6,
+   "c": 3.3,
+   "salt": 1.9,
+   "k": 180.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11004",
+  "cat": "meat",
+  "name": "牛・和牛 脂身つき(一般部位)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 258.0,
+   "p": 17.7,
+   "f": 22.3,
+   "c": 0.3,
+   "salt": 0.1,
+   "k": 280.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11011",
+  "cat": "meat",
+  "name": "牛・和牛 脂身つき(リブロース/サーロイン)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 514.0,
+   "p": 9.7,
+   "f": 56.5,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 150.0,
+   "ca": 2.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11018",
+  "cat": "meat",
+  "name": "牛・和牛 脂身つき(バラ)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 472.0,
+   "p": 11.0,
+   "f": 50.0,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 160.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11020",
+  "cat": "meat",
+  "name": "牛・和牛 脂身なし(肩/肩ロース/もも/ランプ等)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 212.0,
+   "p": 20.2,
+   "f": 15.5,
+   "c": 0.6,
+   "salt": 0.1,
+   "k": 330.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11261",
+  "cat": "meat",
+  "name": "牛・国産牛 脂身つき",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 312.0,
+   "p": 16.4,
+   "f": 28.9,
+   "c": 0.4,
+   "salt": 0.2,
+   "k": 270.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11262",
+  "cat": "meat",
+  "name": "牛・国産牛 脂身なし",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 250.0,
+   "p": 18.3,
+   "f": 21.6,
+   "c": 0.4,
+   "salt": 0.2,
+   "k": 300.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11047",
+  "cat": "meat",
+  "name": "牛・乳用牛(脂身つき/なし平均)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 196.0,
+   "p": 19.5,
+   "f": 13.3,
+   "c": 0.4,
+   "salt": 0.1,
+   "k": 330.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11089",
+  "cat": "meat",
+  "name": "牛・ひき肉",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 251.0,
+   "p": 17.1,
+   "f": 21.1,
+   "c": 0.3,
+   "salt": 0.2,
+   "k": 260.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11105",
+  "cat": "meat",
+  "name": "コンビーフ缶",
+  "state": "缶詰",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 191.0,
+   "p": 19.8,
+   "f": 13.0,
+   "c": 1.7,
+   "salt": 1.8,
+   "k": 110.0,
+   "ca": 15.0
+  },
+  "note": ""
+ },
+ {
+  "id": "12004",
+  "cat": "meat",
+  "name": "卵(鶏卵・全卵)",
+  "state": "生",
+  "usual": "小1個55g(可食50g)",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 142.0,
+   "p": 12.2,
+   "f": 10.2,
+   "c": 0.4,
+   "salt": 0.4,
+   "k": 130.0,
+   "ca": 46.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11219",
+  "cat": "meat",
+  "name": "鶏・若鶏 皮つき(むね/もも)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 133.0,
+   "p": 21.3,
+   "f": 5.9,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 340.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11220",
+  "cat": "meat",
+  "name": "鶏・若鶏 皮なし(むね/もも)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 105.0,
+   "p": 23.3,
+   "f": 1.9,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 370.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11287",
+  "cat": "meat",
+  "name": "鶏・むね/もも",
+  "state": "焼き",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 215.0,
+   "p": 34.7,
+   "f": 9.1,
+   "c": 0.1,
+   "salt": 0.2,
+   "k": 510.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11227",
+  "cat": "meat",
+  "name": "鶏・ささみ",
+  "state": "生",
+  "usual": "1本40g",
+  "usualG": 40.0,
+  "per100g": {
+   "kcal": 98.0,
+   "p": 23.9,
+   "f": 0.8,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 410.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11181",
+  "cat": "meat",
+  "name": "生ハム(促成)",
+  "state": "加工",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 243.0,
+   "p": 24.0,
+   "f": 16.6,
+   "c": 0.5,
+   "salt": 5.8,
+   "k": 470.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11182",
+  "cat": "meat",
+  "name": "生ハム(長期熟成)",
+  "state": "加工",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 253.0,
+   "p": 25.7,
+   "f": 18.4,
+   "c": 0.0,
+   "salt": 5.6,
+   "k": 480.0,
+   "ca": 11.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11176",
+  "cat": "meat",
+  "name": "ロースハム",
+  "state": "加工",
+  "usual": "1枚15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 211.0,
+   "p": 18.6,
+   "f": 14.5,
+   "c": 2.0,
+   "salt": 2.3,
+   "k": 290.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11175",
+  "cat": "meat",
+  "name": "ボンレスハム",
+  "state": "加工",
+  "usual": "1枚20g",
+  "usualG": 20.0,
+  "per100g": {
+   "kcal": 115.0,
+   "p": 18.7,
+   "f": 4.0,
+   "c": 1.8,
+   "salt": 2.8,
+   "k": 260.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11123",
+  "cat": "meat",
+  "name": "豚・肩/ロース/もも等(脂身つき・なし両方)",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 248.0,
+   "p": 19.3,
+   "f": 19.2,
+   "c": 0.2,
+   "salt": 0.1,
+   "k": 310.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11124",
+  "cat": "meat",
+  "name": "豚・ロース(脂身つき)",
+  "state": "焼き",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 310.0,
+   "p": 26.7,
+   "f": 22.7,
+   "c": 0.3,
+   "salt": 0.1,
+   "k": 400.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11125",
+  "cat": "meat",
+  "name": "豚・ロース",
+  "state": "ゆで",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 299.0,
+   "p": 23.9,
+   "f": 24.1,
+   "c": 0.3,
+   "salt": 0.1,
+   "k": 180.0,
+   "ca": 5.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11129",
+  "cat": "meat",
+  "name": "豚・バラ",
+  "state": "生",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 366.0,
+   "p": 14.4,
+   "f": 35.4,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 240.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11163",
+  "cat": "meat",
+  "name": "豚・ひき肉",
+  "state": "生",
+  "usual": "1カップ200g",
+  "usualG": 200.0,
+  "per100g": {
+   "kcal": 209.0,
+   "p": 17.7,
+   "f": 17.2,
+   "c": 0.1,
+   "salt": 0.1,
+   "k": 290.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11183",
+  "cat": "meat",
+  "name": "ベーコン",
+  "state": "加工",
+  "usual": "1枚15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 241.0,
+   "p": 15.4,
+   "f": 19.4,
+   "c": 3.2,
+   "salt": 2.6,
+   "k": 230.0,
+   "ca": 4.0
+  },
+  "note": ""
+ },
+ {
+  "id": "11195",
+  "cat": "meat",
+  "name": "焼き豚",
+  "state": "加工",
+  "usual": "1切れ15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 166.0,
+   "p": 19.4,
+   "f": 8.2,
+   "c": 5.1,
+   "salt": 2.4,
+   "k": 290.0,
+   "ca": 9.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04003",
+  "cat": "soy",
+  "name": "ゆであずき缶",
+  "state": "缶",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 202.0,
+   "p": 4.4,
+   "f": 0.4,
+   "c": 49.2,
+   "salt": 0.2,
+   "k": 160.0,
+   "ca": 13.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04039",
+  "cat": "soy",
+  "name": "厚揚げ(生揚げ)",
+  "state": "—",
+  "usual": "中1枚160g",
+  "usualG": 160.0,
+  "per100g": {
+   "kcal": 143.0,
+   "p": 10.7,
+   "f": 11.3,
+   "c": 0.9,
+   "salt": 0.0,
+   "k": 120.0,
+   "ca": 240.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04040",
+  "cat": "soy",
+  "name": "油揚げ",
+  "state": "—",
+  "usual": "1枚25g",
+  "usualG": 25.0,
+  "per100g": {
+   "kcal": 377.0,
+   "p": 23.4,
+   "f": 34.4,
+   "c": 0.4,
+   "salt": 0.0,
+   "k": 86.0,
+   "ca": 310.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04051",
+  "cat": "soy",
+  "name": "おから",
+  "state": "—",
+  "usual": "1カップ100g",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 88.0,
+   "p": 6.1,
+   "f": 3.6,
+   "c": 13.8,
+   "salt": 0.0,
+   "k": 350.0,
+   "ca": 81.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04041",
+  "cat": "soy",
+  "name": "がんもどき",
+  "state": "—",
+  "usual": "中1枚50g",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 223.0,
+   "p": 15.3,
+   "f": 17.8,
+   "c": 1.6,
+   "salt": 0.5,
+   "k": 80.0,
+   "ca": 270.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04029",
+  "cat": "soy",
+  "name": "きな粉",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 451.0,
+   "p": 36.7,
+   "f": 25.7,
+   "c": 28.5,
+   "salt": 0.0,
+   "k": 2000.0,
+   "ca": 190.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04021",
+  "cat": "soy",
+  "name": "そら豆(お多福豆)",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 237.0,
+   "p": 7.9,
+   "f": 1.2,
+   "c": 52.2,
+   "salt": 0.4,
+   "k": 110.0,
+   "ca": 54.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04028",
+  "cat": "soy",
+  "name": "ゆで大豆(水煮缶)",
+  "state": "缶",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 124.0,
+   "p": 12.9,
+   "f": 6.7,
+   "c": 7.7,
+   "salt": 0.5,
+   "k": 250.0,
+   "ca": 100.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04052",
+  "cat": "soy",
+  "name": "豆乳(無調整)",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 43.0,
+   "p": 3.6,
+   "f": 2.8,
+   "c": 2.3,
+   "salt": 0.0,
+   "k": 190.0,
+   "ca": 15.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04053",
+  "cat": "soy",
+  "name": "調製豆乳",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 61.0,
+   "p": 3.2,
+   "f": 3.6,
+   "c": 4.8,
+   "salt": 0.1,
+   "k": 170.0,
+   "ca": 31.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04032",
+  "cat": "soy",
+  "name": "木綿豆腐",
+  "state": "—",
+  "usual": "中1丁300g",
+  "usualG": 300.0,
+  "per100g": {
+   "kcal": 73.0,
+   "p": 7.0,
+   "f": 4.9,
+   "c": 1.5,
+   "salt": 0.0,
+   "k": 110.0,
+   "ca": 93.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04033",
+  "cat": "soy",
+  "name": "絹ごし豆腐",
+  "state": "—",
+  "usual": "1丁300g",
+  "usualG": 300.0,
+  "per100g": {
+   "kcal": 56.0,
+   "p": 5.3,
+   "f": 3.5,
+   "c": 2.0,
+   "salt": 0.0,
+   "k": 150.0,
+   "ca": 75.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04038",
+  "cat": "soy",
+  "name": "焼き豆腐",
+  "state": "焼き",
+  "usual": "中1丁300g",
+  "usualG": 300.0,
+  "per100g": {
+   "kcal": 82.0,
+   "p": 7.8,
+   "f": 5.7,
+   "c": 1.0,
+   "salt": 0.0,
+   "k": 90.0,
+   "ca": 150.0
+  },
+  "note": ""
+ },
+ {
+  "id": "04046",
+  "cat": "soy",
+  "name": "納豆",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 184.0,
+   "p": 16.5,
+   "f": 10.0,
+   "c": 12.1,
+   "salt": 0.0,
+   "k": 660.0,
+   "ca": 90.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17045",
+  "cat": "soy",
+  "name": "みそ",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 182.0,
+   "p": 12.5,
+   "f": 6.0,
+   "c": 21.9,
+   "salt": 12.4,
+   "k": 380.0,
+   "ca": 100.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13044",
+  "cat": "dairy",
+  "name": "アイスクリーム(アイスミルク)",
+  "state": "冷菓",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 167.0,
+   "p": 3.4,
+   "f": 6.4,
+   "c": 23.9,
+   "salt": 0.2,
+   "k": 140.0,
+   "ca": 110.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13003",
+  "cat": "dairy",
+  "name": "牛乳",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 61.0,
+   "p": 3.3,
+   "f": 3.8,
+   "c": 4.8,
+   "salt": 0.1,
+   "k": 150.0,
+   "ca": 110.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13040",
+  "cat": "dairy",
+  "name": "プロセスチーズ",
+  "state": "—",
+  "usual": "1切れ15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 313.0,
+   "p": 22.7,
+   "f": 26.0,
+   "c": 1.3,
+   "salt": 2.8,
+   "k": 60.0,
+   "ca": 630.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13005",
+  "cat": "dairy",
+  "name": "低脂肪乳",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 42.0,
+   "p": 3.8,
+   "f": 1.0,
+   "c": 5.5,
+   "salt": 0.2,
+   "k": 190.0,
+   "ca": 130.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13027",
+  "cat": "dairy",
+  "name": "飲むヨーグルト",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 64.0,
+   "p": 2.9,
+   "f": 0.5,
+   "c": 12.2,
+   "salt": 0.1,
+   "k": 130.0,
+   "ca": 110.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13025",
+  "cat": "dairy",
+  "name": "ヨーグルト(全脂無糖)",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 56.0,
+   "p": 3.6,
+   "f": 3.0,
+   "c": 4.9,
+   "salt": 0.1,
+   "k": 170.0,
+   "ca": 120.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13026",
+  "cat": "dairy",
+  "name": "ヨーグルト(脱脂加糖)",
+  "state": "—",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 65.0,
+   "p": 4.3,
+   "f": 0.2,
+   "c": 11.9,
+   "salt": 0.2,
+   "k": 150.0,
+   "ca": 120.0
+  },
+  "note": ""
+ },
+ {
+  "id": "13045",
+  "cat": "dairy",
+  "name": "ラクトアイス",
+  "state": "冷菓",
+  "usual": "100g（目安量 未設定）",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 217.0,
+   "p": 3.1,
+   "f": 13.6,
+   "c": 22.2,
+   "salt": 0.2,
+   "k": 150.0,
+   "ca": 95.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01088",
+  "cat": "staple",
+  "name": "ごはん(精白米)",
+  "state": "めし",
+  "usual": "茶碗1杯150g",
+  "usualG": 150.0,
+  "per100g": {
+   "kcal": 156.0,
+   "p": 2.5,
+   "f": 0.3,
+   "c": 37.1,
+   "salt": 0.0,
+   "k": 29.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01085",
+  "cat": "staple",
+  "name": "ごはん(玄米)",
+  "state": "めし",
+  "usual": "茶碗1杯150g",
+  "usualG": 150.0,
+  "per100g": {
+   "kcal": 152.0,
+   "p": 2.8,
+   "f": 1.0,
+   "c": 35.6,
+   "salt": 0.0,
+   "k": 95.0,
+   "ca": 7.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01026",
+  "cat": "staple",
+  "name": "食パン",
+  "state": "—",
+  "usual": "6枚切1枚60g",
+  "usualG": 60.0,
+  "per100g": {
+   "kcal": 248.0,
+   "p": 8.9,
+   "f": 4.1,
+   "c": 46.4,
+   "salt": 1.2,
+   "k": 86.0,
+   "ca": 22.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01039",
+  "cat": "staple",
+  "name": "うどん",
+  "state": "ゆで",
+  "usual": "1玉200g",
+  "usualG": 200.0,
+  "per100g": {
+   "kcal": 95.0,
+   "p": 2.6,
+   "f": 0.4,
+   "c": 21.6,
+   "salt": 0.3,
+   "k": 9.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01128",
+  "cat": "staple",
+  "name": "そば",
+  "state": "ゆで",
+  "usual": "1玉170g",
+  "usualG": 170.0,
+  "per100g": {
+   "kcal": 130.0,
+   "p": 4.8,
+   "f": 1.0,
+   "c": 26.0,
+   "salt": 0.0,
+   "k": 34.0,
+   "ca": 9.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01064",
+  "cat": "staple",
+  "name": "スパゲッティ",
+  "state": "ゆで",
+  "usual": "1食250g",
+  "usualG": 250.0,
+  "per100g": {
+   "kcal": 150.0,
+   "p": 5.8,
+   "f": 0.9,
+   "c": 32.2,
+   "salt": 1.2,
+   "k": 14.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01117",
+  "cat": "staple",
+  "name": "もち",
+  "state": "—",
+  "usual": "切り餅1個50g",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 223.0,
+   "p": 4.0,
+   "f": 0.6,
+   "c": 50.8,
+   "salt": 0.0,
+   "k": 32.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07107",
+  "cat": "snack",
+  "name": "バナナ",
+  "state": "生",
+  "usual": "1本(可食90g)",
+  "usualG": 90.0,
+  "per100g": {
+   "kcal": 93.0,
+   "p": 1.1,
+   "f": 0.2,
+   "c": 22.5,
+   "salt": 0.0,
+   "k": 360.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07148",
+  "cat": "snack",
+  "name": "りんご",
+  "state": "皮なし生",
+  "usual": "1/2個(可食125g)",
+  "usualG": 125.0,
+  "per100g": {
+   "kcal": 53.0,
+   "p": 0.1,
+   "f": 0.2,
+   "c": 15.5,
+   "salt": 0.0,
+   "k": 120.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07027",
+  "cat": "snack",
+  "name": "みかん",
+  "state": "生",
+  "usual": "1個(可食80g)",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 49.0,
+   "p": 0.7,
+   "f": 0.1,
+   "c": 12.0,
+   "salt": 0.0,
+   "k": 150.0,
+   "ca": 21.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15009",
+  "cat": "snack",
+  "name": "カステラ",
+  "state": "—",
+  "usual": "1切れ50g",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 313.0,
+   "p": 7.1,
+   "f": 5.0,
+   "c": 61.8,
+   "salt": 0.2,
+   "k": 86.0,
+   "ca": 27.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15060",
+  "cat": "snack",
+  "name": "しょうゆせんべい",
+  "state": "—",
+  "usual": "1枚15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 368.0,
+   "p": 7.3,
+   "f": 1.0,
+   "c": 83.9,
+   "salt": 1.3,
+   "k": 130.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15097",
+  "cat": "snack",
+  "name": "ビスケット(ハード)",
+  "state": "—",
+  "usual": "2枚15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 422.0,
+   "p": 7.6,
+   "f": 10.0,
+   "c": 77.8,
+   "salt": 0.8,
+   "k": 140.0,
+   "ca": 330.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15116",
+  "cat": "snack",
+  "name": "ミルクチョコレート",
+  "state": "—",
+  "usual": "1/4枚12g",
+  "usualG": 12.0,
+  "per100g": {
+   "kcal": 550.0,
+   "p": 6.9,
+   "f": 34.1,
+   "c": 55.8,
+   "salt": 0.2,
+   "k": 440.0,
+   "ca": 240.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15027",
+  "cat": "snack",
+  "name": "どら焼",
+  "state": "—",
+  "usual": "1個70g",
+  "usualG": 70.0,
+  "per100g": {
+   "kcal": 292.0,
+   "p": 6.6,
+   "f": 3.2,
+   "c": 57.9,
+   "salt": 0.4,
+   "k": 120.0,
+   "ca": 22.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15086",
+  "cat": "snack",
+  "name": "カスタードプリン",
+  "state": "—",
+  "usual": "1個90g",
+  "usualG": 90.0,
+  "per100g": {
+   "kcal": 116.0,
+   "p": 5.7,
+   "f": 5.5,
+   "c": 14.0,
+   "salt": 0.2,
+   "k": 130.0,
+   "ca": 81.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15038",
+  "cat": "snack",
+  "name": "ようかん(練り)",
+  "state": "—",
+  "usual": "1切れ30g",
+  "usualG": 30.0,
+  "per100g": {
+   "kcal": 289.0,
+   "p": 3.6,
+   "f": 0.2,
+   "c": 69.9,
+   "salt": 0.0,
+   "k": 24.0,
+   "ca": 33.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07012",
+  "cat": "snack",
+  "name": "いちご",
+  "state": "生",
+  "usual": "5粒(可食75g)",
+  "usualG": 75.0,
+  "per100g": {
+   "kcal": 31.0,
+   "p": 0.9,
+   "f": 0.1,
+   "c": 8.5,
+   "salt": 0.0,
+   "k": 170.0,
+   "ca": 17.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07116",
+  "cat": "snack",
+  "name": "ぶどう",
+  "state": "皮なし生",
+  "usual": "1/2房(可食100g)",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 58.0,
+   "p": 0.4,
+   "f": 0.1,
+   "c": 15.7,
+   "salt": 0.0,
+   "k": 130.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15087",
+  "cat": "snack",
+  "name": "ゼリー(オレンジ)",
+  "state": "—",
+  "usual": "1個180g",
+  "usualG": 180.0,
+  "per100g": {
+   "kcal": 80.0,
+   "p": 2.1,
+   "f": 0.1,
+   "c": 19.8,
+   "salt": 0.0,
+   "k": 180.0,
+   "ca": 9.0
+  },
+  "note": ""
+ },
+ {
+  "id": "07043",
+  "cat": "drink",
+  "name": "オレンジジュース(濃縮還元)",
+  "state": "—",
+  "usual": "コップ1杯200g",
+  "usualG": 200.0,
+  "per100g": {
+   "kcal": 46.0,
+   "p": 0.7,
+   "f": 0.1,
+   "c": 10.7,
+   "salt": 0.0,
+   "k": 190.0,
+   "ca": 9.0
+  },
+  "note": ""
+ },
+ {
+  "id": "16053",
+  "cat": "drink",
+  "name": "コーラ",
+  "state": "—",
+  "usual": "コップ1杯200g",
+  "usualG": 200.0,
+  "per100g": {
+   "kcal": 46.0,
+   "p": 0.1,
+   "f": 0.0,
+   "c": 11.4,
+   "salt": 0.0,
+   "k": 0.0,
+   "ca": 2.0
+  },
+  "note": ""
+ },
+ {
+  "id": "16047",
+  "cat": "drink",
+  "name": "缶コーヒー(乳成分入り加糖)",
+  "state": "—",
+  "usual": "1缶185g",
+  "usualG": 185.0,
+  "per100g": {
+   "kcal": 38.0,
+   "p": 0.7,
+   "f": 0.3,
+   "c": 8.2,
+   "salt": 0.1,
+   "k": 60.0,
+   "ca": 22.0
+  },
+  "note": ""
+ },
+ {
+  "id": "16057",
+  "cat": "drink",
+  "name": "スポーツドリンク",
+  "state": "—",
+  "usual": "コップ1杯200g",
+  "usualG": 200.0,
+  "per100g": {
+   "kcal": 21.0,
+   "p": 0.0,
+   "f": 0.0,
+   "c": 5.1,
+   "salt": 0.1,
+   "k": 26.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "16006",
+  "cat": "drink",
+  "name": "ビール(淡色)",
+  "state": "—",
+  "usual": "缶1本350g",
+  "usualG": 350.0,
+  "per100g": {
+   "kcal": 39.0,
+   "p": 0.3,
+   "f": 0.0,
+   "c": 3.1,
+   "salt": 0.0,
+   "k": 34.0,
+   "ca": 3.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17007",
+  "cat": "seasoning",
+  "name": "こいくちしょうゆ",
+  "state": "—",
+  "usual": "大さじ1=18g",
+  "usualG": 18.0,
+  "per100g": {
+   "kcal": 76.0,
+   "p": 7.7,
+   "f": 0.0,
+   "c": 7.9,
+   "salt": 14.5,
+   "k": 390.0,
+   "ca": 29.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17012",
+  "cat": "seasoning",
+  "name": "食塩",
+  "state": "—",
+  "usual": "小さじ1=6g",
+  "usualG": 6.0,
+  "per100g": {
+   "kcal": 0.0,
+   "p": 0.0,
+   "f": 0.0,
+   "c": 0.0,
+   "salt": 99.5,
+   "k": 100.0,
+   "ca": 22.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17042",
+  "cat": "seasoning",
+  "name": "マヨネーズ(全卵型)",
+  "state": "—",
+  "usual": "大さじ1=12g",
+  "usualG": 12.0,
+  "per100g": {
+   "kcal": 668.0,
+   "p": 1.4,
+   "f": 76.0,
+   "c": 3.6,
+   "salt": 1.9,
+   "k": 13.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "14006",
+  "cat": "seasoning",
+  "name": "サラダ油(調合油)",
+  "state": "—",
+  "usual": "大さじ1=12g",
+  "usualG": 12.0,
+  "per100g": {
+   "kcal": 886.0,
+   "p": 0.0,
+   "f": 100.0,
+   "c": 0.0,
+   "salt": 0.0,
+   "k": 0.0,
+   "ca": 0.0
+  },
+  "note": ""
+ },
+ {
+  "id": "14017",
+  "cat": "seasoning",
+  "name": "バター(有塩)",
+  "state": "—",
+  "usual": "10g",
+  "usualG": 10.0,
+  "per100g": {
+   "kcal": 700.0,
+   "p": 0.6,
+   "f": 81.0,
+   "c": 0.2,
+   "salt": 1.9,
+   "k": 28.0,
+   "ca": 15.0
+  },
+  "note": ""
+ },
+ {
+  "id": "03003",
+  "cat": "seasoning",
+  "name": "砂糖(上白糖)",
+  "state": "—",
+  "usual": "大さじ1=9g",
+  "usualG": 9.0,
+  "per100g": {
+   "kcal": 391.0,
+   "p": 0.0,
+   "f": 0.0,
+   "c": 99.3,
+   "salt": 0.0,
+   "k": 2.0,
+   "ca": 1.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17036",
+  "cat": "seasoning",
+  "name": "トマトケチャップ",
+  "state": "—",
+  "usual": "大さじ1=15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 116.0,
+   "p": 1.6,
+   "f": 0.2,
+   "c": 27.6,
+   "salt": 3.1,
+   "k": 380.0,
+   "ca": 16.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17029",
+  "cat": "seasoning",
+  "name": "めんつゆ(ストレート)",
+  "state": "—",
+  "usual": "1食100g",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 44.0,
+   "p": 2.2,
+   "f": 0.0,
+   "c": 8.7,
+   "salt": 3.3,
+   "k": 100.0,
+   "ca": 8.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17028",
+  "cat": "seasoning",
+  "name": "顆粒和風だし",
+  "state": "—",
+  "usual": "小さじ1=3g",
+  "usualG": 3.0,
+  "per100g": {
+   "kcal": 223.0,
+   "p": 24.2,
+   "f": 0.3,
+   "c": 31.1,
+   "salt": 40.6,
+   "k": 180.0,
+   "ca": 42.0
+  },
+  "note": ""
+ },
+ {
+  "id": "16025",
+  "cat": "seasoning",
+  "name": "本みりん",
+  "state": "—",
+  "usual": "大さじ1=18g",
+  "usualG": 18.0,
+  "per100g": {
+   "kcal": 241.0,
+   "p": 0.3,
+   "f": 0.0,
+   "c": 43.2,
+   "salt": 0.0,
+   "k": 7.0,
+   "ca": 2.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17015",
+  "cat": "seasoning",
+  "name": "穀物酢",
+  "state": "—",
+  "usual": "大さじ1=15g",
+  "usualG": 15.0,
+  "per100g": {
+   "kcal": 25.0,
+   "p": 0.1,
+   "f": 0.0,
+   "c": 2.4,
+   "salt": 0.0,
+   "k": 4.0,
+   "ca": 2.0
+  },
+  "note": ""
+ },
+ {
+  "id": "17137",
+  "cat": "seasoning",
+  "name": "ぽん酢しょうゆ",
+  "state": "—",
+  "usual": "大さじ1=18g",
+  "usualG": 18.0,
+  "per100g": {
+   "kcal": 59.0,
+   "p": 3.7,
+   "f": 0.0,
+   "c": 10.8,
+   "salt": 7.8,
+   "k": 180.0,
+   "ca": 16.0
+  },
+  "note": ""
+ }
+];
+/*__DATA_END__*/
+
+/* ---- 目標値の設定ブロック ----------------------------------
+ * ⚠ここの数値はすべて【要確認】＝食事摂取基準2025で照合してから確定（A6）。
+ * 出典メモ: 基礎代謝基準値・PFC比率・食塩/K/Ca目標は食事摂取基準の値
+ * （現状は2020年版ベースの仮置き。2025年版PDF=materials/syokuzisessyukizyun）。
+ * 活動強度係数(1.3/1.5/1.7)とごはん量表は石川県の主食早見表方式。
+ * ------------------------------------------------------------ */
+const CONFIG = {
+  bmrRef: { // 基礎代謝基準値 kcal/kg/日【要確認2025】
+    female: { y18: 22.1, y30: 21.9, y50: 20.7 },
+    male:   { y18: 23.7, y30: 22.5, y50: 21.8 },
+  },
+  activityFactors: [1.3, 1.5, 1.7], // 石川県早見表の活動強度【A6でPAL定義と整理】
+  proteinTarget: { female: 51, male: 65 }, // 17g×3食≧RDA【要確認】
+  saltMax: { female: 6.5, male: 7.5 },      // g/日 目標量【要確認2025】
+  kTarget: { female: 2600, male: 3000 },    // mg/日 目標量【要確認2025】
+  caTarget: { female: 650, male: 750 },     // mg/日 推奨量【要確認2025】
+  fatPctE: [20, 30],   // %エネルギー【要確認2025】
+  carbPctE: [50, 65],  // %エネルギー【要確認2025】
+  energyOkBand: [0.9, 1.1],
+  lowOkFrom: 0.8, targetOkBand: [0.8, 1.2],
+};
+
+/* ごはん量早見表(g/食) 石川県PDF転記。身長145-195(5cm刻み)。
+ * 各行: [PAL1.3, PAL1.5, PAL1.7, PAL1.9] × [18-29歳, 30-49歳, 50歳〜] */
+const RICE_TABLE = {
+  male: {
+    145:[[110,90,90],[140,120,110],[170,150,140],[195,175,165]],
+    150:[[120,100,100],[150,130,130],[180,160,160],[215,193,183]],
+    155:[[130,120,110],[170,150,140],[200,180,170],[236,213,202]],
+    160:[[150,130,120],[180,164,160],[220,200,190],[257,232,221]],
+    165:[[160,150,140],[200,180,170],[240,220,210],[279,253,241]],
+    170:[[180,160,150],[220,200,190],[260,240,220],[302,274,261]],
+    175:[[190,170,160],[240,210,200],[280,260,240],[325,296,282]],
+    180:[[210,190,180],[260,230,220],[300,280,260],[349,318,303]],
+    185:[[230,200,190],[280,250,240],[330,300,280],[374,341,326]],
+    190:[[250,220,210],[300,270,260],[350,320,300],[399,365,348]],
+    195:[[260,240,230],[320,290,270],[370,340,320],[425,389,372]],
+  },
+  female: {
+    145:[[100,90,80],[130,110,100],[160,140,130],[190,168,156]],
+    150:[[120,100,90],[150,130,120],[180,160,150],[210,186,173]],
+    155:[[130,110,100],[160,140,130],[200,170,160],[230,204,191]],
+    160:[[140,130,120],[180,160,150],[220,190,180],[251,224,209]],
+    165:[[160,140,130],[200,170,160],[240,210,200],[273,244,228]],
+    170:[[170,150,140],[210,190,180],[260,230,210],[295,264,248]],
+    175:[[190,170,160],[230,210,200],[280,250,230],[318,285,268]],
+    180:[[200,180,170],[250,220,210],[300,270,250],[342,307,289]],
+    185:[[220,200,180],[270,240,230],[320,290,270],[366,329,310]],
+    190:[[240,210,200],[290,260,240],[340,310,290],[391,352,332]],
+    195:[[260,230,210],[310,280,260],[360,330,310],[417,376,355]],
+  },
+};
+
+function idealWeight(heightCm){ return 22 * Math.pow(heightCm/100, 2); }
+
+/* 計算に使う体重: 目標体重入力 > (BMI25以上なら現体重の5%減) > 適正体重(BMI22) */
+function calcWeight(p){
+  if (p.targetWeightKg) return p.targetWeightKg;
+  const bmi = p.weightKg / Math.pow(p.heightCm/100, 2);
+  if (bmi >= 25) return p.weightKg * 0.95;
+  return idealWeight(p.heightCm);
+}
+
+function ageBracket(age){ return age < 30 ? "y18" : (age < 50 ? "y30" : "y50"); }
+function ageIdx(age){ return age < 30 ? 0 : (age < 50 ? 1 : 2); }
+
+function energyTarget(p){
+  const ref = CONFIG.bmrRef[p.sex][ageBracket(p.age)];
+  return ref * calcWeight(p) * CONFIG.activityFactors[p.activity];
+}
+
+function riceLookup(p){
+  const h = Math.min(195, Math.max(145, Math.round(p.heightCm/5)*5));
+  return RICE_TABLE[p.sex][h][p.activity][ageIdx(p.age)];
+}
+
+function targetsFor(p){
+  const e = energyTarget(p);
+  return {
+    kcal: e,
+    p: CONFIG.proteinTarget[p.sex],
+    fBand: [e*CONFIG.fatPctE[0]/100/9, e*CONFIG.fatPctE[1]/100/9],
+    cBand: [e*CONFIG.carbPctE[0]/100/4, e*CONFIG.carbPctE[1]/100/4],
+    saltMax: CONFIG.saltMax[p.sex],
+    k: CONFIG.kTarget[p.sex],
+    ca: CONFIG.caTarget[p.sex],
+    ricePerMeal: riceLookup(p),
+  };
+}
+
+function totalsFor(items){ // items: [{foodId, portions}]
+  const t = {kcal:0,p:0,f:0,c:0,salt:0,k:0,ca:0};
+  for (const it of items){
+    const fd = FOOD_DB.find(x => x.id === it.foodId);
+    if (!fd) continue;
+    const g = fd.usualG * it.portions;
+    for (const key of Object.keys(t)) t[key] += fd.per100g[key] * g / 100;
+  }
+  return t;
+}
+
+function totalUnits(t){ return Math.round(t.p / 3); } // 1単位=たんぱく質3g・1単位刻み
+
+function zoneOf(kind, val, tg){
+  if (kind === "upper")  return val <= tg ? "ok" : "high";
+  if (kind === "lower")  return val >= tg*CONFIG.lowOkFrom ? "ok" : "low";
+  if (kind === "energy"){
+    const r = val/tg;
+    return r < CONFIG.energyOkBand[0] ? "low" : (r <= CONFIG.energyOkBand[1] ? "ok" : "high");
+  }
+  if (kind === "band"){ // tg=[min,max]
+    return val < tg[0] ? "low" : (val <= tg[1] ? "ok" : "high");
+  }
+  const r = val/tg;
+  return r < CONFIG.targetOkBand[0] ? "low" : (r <= CONFIG.targetOkBand[1] ? "ok" : "high");
+}
+
+function metersFor(t, tg){
+  return [
+    {key:"p",    pillar:"筋肉", name:"たんぱく質", val:t.p,    disp:Math.round(t.p)+" g",    tgDisp:"めやす "+tg.p+" g",             zone:zoneOf("target", t.p, tg.p),      ratio:t.p/tg.p},
+    {key:"ca",   pillar:"骨",   name:"カルシウム", val:t.ca,   disp:Math.round(t.ca/10)*10+" mg", tgDisp:"めやす "+tg.ca+" mg",       zone:zoneOf("lower", t.ca, tg.ca),     ratio:t.ca/tg.ca},
+    {key:"salt", pillar:"血管", name:"食塩相当量", val:t.salt, disp:t.salt.toFixed(1)+" g",  tgDisp:"上限めやす "+tg.saltMax+" g",   zone:zoneOf("upper", t.salt, tg.saltMax), ratio:t.salt/tg.saltMax},
+    {key:"k",    pillar:"血管", name:"カリウム",   val:t.k,    disp:Math.round(t.k/10)*10+" mg", tgDisp:"めやす "+tg.k+" mg",        zone:zoneOf("lower", t.k, tg.k),       ratio:t.k/tg.k},
+    {key:"kcal", pillar:"代謝", name:"エネルギー", val:t.kcal, disp:Math.round(t.kcal/10)*10+" kcal", tgDisp:"めやす "+Math.round(tg.kcal/10)*10+" kcal", zone:zoneOf("energy", t.kcal, tg.kcal), ratio:t.kcal/tg.kcal},
+    {key:"f",    pillar:"代謝", name:"脂質",       val:t.f,    disp:Math.round(t.f)+" g",    tgDisp:"めやす "+Math.round(tg.fBand[0])+"〜"+Math.round(tg.fBand[1])+" g", zone:zoneOf("band", t.f, tg.fBand), ratio:t.f/tg.fBand[1]},
+    {key:"c",    pillar:"代謝", name:"炭水化物",   val:t.c,    disp:Math.round(t.c)+" g",    tgDisp:"めやす "+Math.round(tg.cBand[0])+"〜"+Math.round(tg.cBand[1])+" g", zone:zoneOf("band", t.c, tg.cBand), ratio:t.c/tg.cBand[1]},
+  ];
+}
+
+/* メッセージ（あいの声・断定/恐怖表現なし）文言の最終稿はA6で確定 */
+const MSG = {
+  p:    {low:"あと少し足せるとよさそう。カードから1品プラスしてみませんか。", ok:"いい調子です。3食に分けられているとさらに◎。", high:"じゅうぶん摂れています。無理に足さなくて大丈夫ですよ。"},
+  ca:   {low:"乳製品や大豆製品をもう1品たすと近づきそうです。", ok:"骨の材料、きちんと摂れています。", high:"しっかり摂れています。"},
+  salt: {ok:"お塩はいい範囲です。", high:"すこし多めかも。汁物を一杯へらす、それだけでも変わりますよ。"},
+  k:    {low:"野菜・果物・いも類をたすと上がりやすいです。", ok:"カリウム、いい感じです。", high:"しっかり摂れています。"},
+  kcal: {low:"エネルギーが少なめかも。主食を早見表の量までもどしてみましょう。", ok:"ちょうどいい範囲です。", high:"すこし多めかも。飲み物や間食のぶんを確認してみてくださいね。"},
+  f:    {low:"少なめです。油をきらいすぎなくても大丈夫。", ok:"いい範囲に収まっています。", high:"揚げ物・脂身・油の使いすぎがなかったか、ふり返ってみましょう。"},
+  c:    {low:"主食が足りていないかも。ごはんは体を動かす土台です。", ok:"主食、いい量です。", high:"間食や甘い飲み物のぶんが乗っているかもしれません。"},
+};
+</script>
+
+<script id="ui">
+"use strict";
+const CAT_LABELS = [
+  ["fish","魚介"],["meat","肉・卵"],["soy","大豆"],["dairy","乳製品"],
+  ["staple","主食"],["snack","間食"],["drink","飲み物"],["seasoning","調味料"],
+];
+let currentCat = "fish";
+const todayKey = () => "eiyou_log_" + new Date().toISOString().slice(0,10);
+const store = {
+  get(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
+};
+
+function agree(){ store.set("eiyou_consent", true); document.getElementById("consent").classList.add("hide"); }
+
+function show(name){
+  for (const v of ["profile","log","result"]){
+    document.getElementById("view-"+v).classList.toggle("hide", v!==name);
+    document.getElementById("nav-"+v).classList.toggle("on", v===name);
+  }
+  if (name === "result") renderResult();
+  document.getElementById("stickySum").classList.toggle("hide", name!=="log");
+}
+
+function readProfileForm(){
+  const g = id => parseFloat(document.getElementById(id).value) || null;
+  return {
+    sex: document.querySelector("input[name=sex]:checked").value,
+    age: g("age"), heightCm: g("height"), weightKg: g("weight"),
+    targetWeightKg: g("targetWeight"),
+    activity: parseInt(document.querySelector("input[name=activity]:checked").value, 10),
+  };
+}
+
+function saveProfile(){
+  const p = readProfileForm();
+  if (!p.age || !p.heightCm || !p.weightKg){ alert("年齢・身長・体重を入れてくださいね。"); return; }
+  store.set("eiyou_profile", p);
+  renderTargets(p);
+}
+
+function renderTargets(p){
+  const tg = targetsFor(p);
+  const rows = [
+    ["エネルギー", Math.round(tg.kcal/10)*10 + " kcal"],
+    ["たんぱく質", tg.p + " g（17g×3食）"],
+    ["脂質", Math.round(tg.fBand[0]) + "〜" + Math.round(tg.fBand[1]) + " g"],
+    ["炭水化物", Math.round(tg.cBand[0]) + "〜" + Math.round(tg.cBand[1]) + " g"],
+    ["食塩", tg.saltMax + " g未満"],
+    ["カリウム", tg.k + " mg"],
+    ["カルシウム", tg.ca + " mg"],
+  ];
+  document.getElementById("targetGrid").innerHTML =
+    rows.map(r => `<div class="target-item"><div class="tl">${r[0]}</div><div class="tv">${r[1]}</div></div>`).join("");
+  document.getElementById("riceVal").textContent = tg.ricePerMeal + " g";
+  document.getElementById("targetCard").classList.remove("hide");
+}
+
+function fillProfileForm(p){
+  document.querySelector(`input[name=sex][value=${p.sex}]`).checked = true;
+  document.getElementById("age").value = p.age;
+  document.getElementById("height").value = p.heightCm;
+  document.getElementById("weight").value = p.weightKg;
+  if (p.targetWeightKg) document.getElementById("targetWeight").value = p.targetWeightKg;
+  document.querySelector(`input[name=activity][value="${p.activity}"]`).checked = true;
+}
+
+function renderTabs(){
+  document.getElementById("catTabs").innerHTML = CAT_LABELS.map(
+    ([k,l]) => `<button class="${k===currentCat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
+}
+function setCat(k){ currentCat = k; renderTabs(); renderFoodGrid(); }
+
+function unitsLabel(fd){
+  const u = fd.per100g.p * fd.usualG / 100 / 3;
+  return u >= 0.25 ? "約" + (Math.round(u*2)/2) + "単位" : "";
+}
+
+function renderFoodGrid(){
+  const foods = FOOD_DB.filter(f => f.cat === currentCat);
+  document.getElementById("foodGrid").innerHTML = foods.map(f =>
+    `<button class="food-btn" onclick="addFood('${f.id}')">
+       <span class="fn">${f.name}</span>${f.state && f.state!=="—" ? `<span class="fs">${f.state}</span>`:""}
+       <div class="fu">${f.usual}　${unitsLabel(f)}</div>
+     </button>`).join("");
+}
+
+function getLog(){ return store.get(todayKey(), []); }
+function setLog(items){ store.set(todayKey(), items); renderLog(); }
+
+function addFood(id){
+  const items = getLog();
+  const hit = items.find(i => i.foodId === id);
+  if (hit) hit.portions = Math.round((hit.portions + 0.5)*2)/2;
+  else items.push({foodId:id, portions:1});
+  setLog(items);
+}
+function bump(id, d){
+  let items = getLog();
+  const hit = items.find(i => i.foodId === id);
+  if (!hit) return;
+  hit.portions = Math.round((hit.portions + d)*2)/2;
+  if (hit.portions <= 0) items = items.filter(i => i.foodId !== id);
+  setLog(items);
+}
+function removeFood(id){ setLog(getLog().filter(i => i.foodId !== id)); }
+
+function renderLog(){
+  const items = getLog();
+  const el = document.getElementById("logList");
+  if (!items.length){
+    el.innerHTML = `<p style="color:var(--sub); font-size:14px;">まだ何も記録されていません。</p>`;
+  } else {
+    el.innerHTML = items.map(i => {
+      const fd = FOOD_DB.find(x => x.id === i.foodId);
+      const g = Math.round(fd.usualG * i.portions);
+      return `<div class="log-item">
+        <span class="ln">${fd.name} <small style="color:var(--sub)">×${i.portions}</small></span>
+        <span class="lg">${g} g</span>
+        <button onclick="bump('${i.foodId}',-0.5)">−</button>
+        <button onclick="bump('${i.foodId}',0.5)">＋</button>
+        <button onclick="removeFood('${i.foodId}')">✕</button>
+      </div>`;
+    }).join("");
+  }
+  const t = totalsFor(items);
+  document.getElementById("stickySum").textContent =
+    `きょう：${totalUnits(t)}単位（たんぱく質${Math.round(t.p)}g）・${Math.round(t.kcal/10)*10}kcal`;
+}
+
+function renderResult(){
+  const p = store.get("eiyou_profile", null);
+  const body = document.getElementById("meters");
+  if (!p){ body.innerHTML = `<p>先に「わたし」タブで、あなたのめやすを計算してくださいね。</p>`; return; }
+  const t = totalsFor(getLog());
+  const tg = targetsFor(p);
+  const ms = metersFor(t, tg);
+  const zoneJp = {ok:"だいたい良し", low:"すこし不足", high:"多めに注意"};
+  body.innerHTML = ms.map(m => {
+    const w = Math.min(100, Math.max(3, m.ratio*100));
+    return `<div class="meter">
+      <div class="mh"><span class="mn">【${m.pillar}】${m.name}<span class="pill ${m.zone}">${zoneJp[m.zone]}</span></span>
+      <span class="mp">${m.disp}／${m.tgDisp}</span></div>
+      <div class="bar"><div class="fill zone-${m.zone}" style="width:${w}%"></div></div>
+      <div class="msg">${(MSG[m.key]||{})[m.zone]||""}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("unitsVal").textContent = totalUnits(t) + "単位";
+  const lows = ms.filter(m => m.zone === "low").map(m => m.name);
+  const highs = ms.filter(m => m.zone === "high").map(m => m.name);
+  let adv = "";
+  if (!getLog().length){
+    adv = "きょうの記録がまだのようです。まずは1食ぶんから、気軽に入れてみてくださいね。";
+  } else if (!lows.length && !highs.length){
+    adv = "きれいに整っています。この「だいたい良し」が続くことが、いちばんの財産です。完璧じゃなくていい、この調子で。";
+  } else {
+    if (lows.length) adv += `すこし足りないのは ${lows.join("・")}。あすの一品で埋まる範囲です。`;
+    if (highs.length) adv += ` ${highs.join("・")} は多めでした。減らすより「次の食事でもどす」で十分ですよ。`;
+    adv += " 毎日きっちりじゃなくて大丈夫。ならして整えばそれでOKです。";
+  }
+  document.getElementById("adviceBody").textContent = adv;
+}
+
+/* ---- init ---- */
+(function(){
+  if (store.get("eiyou_consent", false)) document.getElementById("consent").classList.add("hide");
+  const p = store.get("eiyou_profile", null);
+  if (p){ fillProfileForm(p); renderTargets(p); }
+  renderTabs(); renderFoodGrid(); renderLog();
+})();
+</script>
+</body>
+</html>
