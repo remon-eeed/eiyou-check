@@ -47,22 +47,30 @@ button.primary:active{opacity:.85;}
 .tabs button{flex:1 1 21%; min-width:74px; font-size:13.5px; padding:8px 2px;
   border:1.5px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; color:var(--ink);}
 .tabs button.on{background:var(--green); color:#fff; border-color:var(--green); font-weight:700;}
+.meal-tabs button{min-width:60px; flex:1 1 14%; font-size:13px;}
+.meal-tabs button.on{background:var(--amber); border-color:var(--amber);}
 .food-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .food-btn{background:#fff; border:1.5px solid var(--line); border-radius:12px;
-  padding:10px; text-align:left; cursor:pointer;}
-.food-btn .fn{font-size:15px; font-weight:700;}
+  padding:10px; text-align:left; cursor:pointer; display:flex; gap:8px; align-items:center;}
+.food-btn .em{font-size:26px; flex:0 0 auto;}
+.food-btn .fn{font-size:14.5px; font-weight:700;}
 .food-btn .fs{display:inline-block; font-size:11px; background:var(--green-soft);
-  color:var(--green); border-radius:6px; padding:0 6px; margin-left:4px;}
-.food-btn .fu{font-size:12px; color:var(--sub);}
+  color:var(--green); border-radius:6px; padding:0 6px; margin-left:3px;}
+.food-btn .fu{font-size:11.5px; color:var(--sub);}
+.meal-group{margin:12px 0 4px;}
+.meal-group h3{font-size:14.5px; color:var(--amber); border-bottom:1.5px solid var(--line);
+  padding-bottom:2px; display:flex; justify-content:space-between;}
+.meal-group h3 small{color:var(--sub); font-weight:400;}
 .log-item{display:flex; align-items:center; gap:6px; background:#fff;
-  border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0;}
-.log-item .ln{flex:1; font-size:14.5px;}
-.log-item .lg{font-size:13px; color:var(--sub); min-width:64px; text-align:right;}
-.log-item button{width:34px; height:34px; font-size:18px; border-radius:8px;
+  border:1px solid var(--line); border-radius:10px; padding:7px 9px; margin:6px 0;}
+.log-item .em{font-size:20px;}
+.log-item .ln{flex:1; font-size:14px;}
+.log-item .lg{font-size:12.5px; color:var(--sub); min-width:56px; text-align:right;}
+.log-item button{width:32px; height:32px; font-size:17px; border-radius:8px;
   border:1.5px solid var(--line); background:var(--tile); cursor:pointer; color:var(--ink);}
 .sticky-sum{position:fixed; bottom:56px; left:0; right:0; z-index:40;
   background:var(--green); color:#fff; text-align:center; padding:7px;
-  font-size:14.5px; font-weight:700;}
+  font-size:14px; font-weight:700;}
 nav{position:fixed; bottom:0; left:0; right:0; z-index:45; display:flex;
   background:#fff; border-top:1px solid var(--line);}
 nav button{flex:1; padding:10px 0 12px; border:none; background:none; font-size:13px;
@@ -83,6 +91,10 @@ nav button .ic{display:block; font-size:19px;}
 .pill.high{background:#F8E3DC; color:var(--red);}
 .units-box{background:var(--green-soft); border-radius:12px; padding:12px; text-align:center; margin-top:12px;}
 .units-box .uv{font-size:26px; font-weight:800; color:var(--green);}
+table.meal-sum{width:100%; border-collapse:collapse; margin-top:8px; font-size:14px;}
+table.meal-sum th, table.meal-sum td{padding:6px 4px; border-bottom:1px solid var(--line); text-align:right;}
+table.meal-sum th:first-child, table.meal-sum td:first-child{text-align:left;}
+table.meal-sum th{color:var(--sub); font-size:12px; font-weight:400;}
 footer{max-width:560px; margin:8px auto 90px; padding:0 16px; font-size:11px; color:var(--sub);}
 #consent{position:fixed; inset:0; z-index:100; background:rgba(58,52,43,.55);
   display:flex; align-items:center; justify-content:center; padding:16px;}
@@ -151,23 +163,30 @@ small.src{color:var(--sub);}
   <section id="view-log" class="hide">
     <div class="card">
       <h2>② きょう食べたもの</h2>
-      <p style="font-size:13px; color:var(--sub);">タップで追加。量は「よくある量」を1として増減できます。</p>
+      <label style="margin-top:0;">どの食事に入れますか？</label>
+      <div class="tabs meal-tabs" id="mealTabs"></div>
+      <label>食品をタップで追加（量は「よくある量」基準で増減）</label>
       <div class="tabs" id="catTabs"></div>
       <div class="food-grid" id="foodGrid"></div>
     </div>
     <div class="card">
       <h2>きょうのリスト</h2>
-      <div id="logList"><p style="color:var(--sub); font-size:14px;">まだ何も記録されていません。</p></div>
+      <div id="logList"></div>
     </div>
   </section>
 
   <!-- 画面3: きょうの結果 -->
   <section id="view-result" class="hide">
     <div class="card">
-      <h2>③ きょうの結果（4つ同時チェック）</h2>
+      <h2>③ きょうの結果（1日合計）</h2>
       <div id="meters"></div>
       <div class="units-box">カードで言うと…<div class="uv" id="unitsVal">0単位</div>
         <div style="font-size:12.5px; color:var(--sub);">1単位＝たんぱく質3g（めやす：1食5〜6単位×3食）</div></div>
+    </div>
+    <div class="card">
+      <h2>食事ごとのたんぱく質</h2>
+      <table class="meal-sum" id="mealSum"></table>
+      <p style="font-size:12px; color:var(--sub); margin-top:6px;">朝・昼・夕それぞれ5〜6単位（17g前後）に分けるのが理想の形です。</p>
     </div>
     <div class="card" id="adviceCard"><h2>あいからひとこと</h2><div id="adviceBody"></div></div>
   </section>
@@ -184,7 +203,7 @@ small.src{color:var(--sub);}
   <p>食品成分値：日本食品標準成分表（八訂）増補2023年（文部科学省）より引用／
   ごはん量のめやす：石川県「自分の体に合ったご飯の量はどれくらい？」の考え方を参考に算出／
   目標値：日本人の食事摂取基準（2025年版）を参照（※検収前・要照合）。</p>
-  <p>本アプリは通信を行いません。入力はこの端末のlocalStorageにのみ保存されます。 v0.1-draft</p>
+  <p>本アプリは通信を行いません。入力はこの端末のlocalStorageにのみ保存されます。 v0.2-draft</p>
 </footer>
 
 <script id="core">
@@ -633,8 +652,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・和牛 脂身つき(一般部位)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 258.0,
    "p": 17.7,
@@ -651,8 +670,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・和牛 脂身つき(リブロース/サーロイン)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 514.0,
    "p": 9.7,
@@ -669,8 +688,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・和牛 脂身つき(バラ)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 472.0,
    "p": 11.0,
@@ -687,8 +706,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・和牛 脂身なし(肩/肩ロース/もも/ランプ等)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 212.0,
    "p": 20.2,
@@ -705,8 +724,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・国産牛 脂身つき",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 312.0,
    "p": 16.4,
@@ -723,8 +742,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・国産牛 脂身なし",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 250.0,
    "p": 18.3,
@@ -741,8 +760,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・乳用牛(脂身つき/なし平均)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 196.0,
    "p": 19.5,
@@ -759,8 +778,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "牛・ひき肉",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 251.0,
    "p": 17.1,
@@ -777,8 +796,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "コンビーフ缶",
   "state": "缶詰",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "小1缶80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 191.0,
    "p": 19.8,
@@ -813,8 +832,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "鶏・若鶏 皮つき(むね/もも)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 133.0,
    "p": 21.3,
@@ -831,8 +850,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "鶏・若鶏 皮なし(むね/もも)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 105.0,
    "p": 23.3,
@@ -849,8 +868,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "鶏・むね/もも",
   "state": "焼き",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 215.0,
    "p": 34.7,
@@ -921,8 +940,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "ロースハム",
   "state": "加工",
-  "usual": "1枚15g",
-  "usualG": 15.0,
+  "usual": "1枚10g",
+  "usualG": 10.0,
   "per100g": {
    "kcal": 211.0,
    "p": 18.6,
@@ -957,8 +976,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "豚・肩/ロース/もも等(脂身つき・なし両方)",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 248.0,
    "p": 19.3,
@@ -975,8 +994,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "豚・ロース(脂身つき)",
   "state": "焼き",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 310.0,
    "p": 26.7,
@@ -993,8 +1012,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "豚・ロース",
   "state": "ゆで",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 299.0,
    "p": 23.9,
@@ -1011,8 +1030,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "豚・バラ",
   "state": "生",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 366.0,
    "p": 14.4,
@@ -1029,8 +1048,8 @@ const FOOD_DB = [
   "cat": "meat",
   "name": "豚・ひき肉",
   "state": "生",
-  "usual": "1カップ200g",
-  "usualG": 200.0,
+  "usual": "1食分80g",
+  "usualG": 80.0,
   "per100g": {
    "kcal": 209.0,
    "p": 17.7,
@@ -1263,8 +1282,8 @@ const FOOD_DB = [
   "cat": "soy",
   "name": "木綿豆腐",
   "state": "—",
-  "usual": "中1丁300g",
-  "usualG": 300.0,
+  "usual": "40g",
+  "usualG": 40.0,
   "per100g": {
    "kcal": 73.0,
    "p": 7.0,
@@ -1281,8 +1300,8 @@ const FOOD_DB = [
   "cat": "soy",
   "name": "絹ごし豆腐",
   "state": "—",
-  "usual": "1丁300g",
-  "usualG": 300.0,
+  "usual": "40g",
+  "usualG": 40.0,
   "per100g": {
    "kcal": 56.0,
    "p": 5.3,
@@ -1299,8 +1318,8 @@ const FOOD_DB = [
   "cat": "soy",
   "name": "焼き豆腐",
   "state": "焼き",
-  "usual": "中1丁300g",
-  "usualG": 300.0,
+  "usual": "40g",
+  "usualG": 40.0,
   "per100g": {
    "kcal": 82.0,
    "p": 7.8,
@@ -1317,8 +1336,8 @@ const FOOD_DB = [
   "cat": "soy",
   "name": "納豆",
   "state": "—",
-  "usual": "100g（目安量 未設定）",
-  "usualG": 100.0,
+  "usual": "1パック45g",
+  "usualG": 45.0,
   "per100g": {
    "kcal": 184.0,
    "p": 16.5,
@@ -1619,6 +1638,78 @@ const FOOD_DB = [
   "note": ""
  },
  {
+  "id": "01044",
+  "cat": "staple",
+  "name": "そうめん",
+  "state": "ゆで",
+  "usual": "1食(乾100g→ゆで270g)",
+  "usualG": 100.0,
+  "per100g": {
+   "kcal": 114.0,
+   "p": 3.5,
+   "f": 0.4,
+   "c": 25.8,
+   "salt": 0.2,
+   "k": 5.0,
+   "ca": 6.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01048",
+  "cat": "staple",
+  "name": "中華めん(ラーメン・冷やし中華用)",
+  "state": "ゆで",
+  "usual": "1玉(ゆで230g)",
+  "usualG": 230.0,
+  "per100g": {
+   "kcal": 133.0,
+   "p": 4.9,
+   "f": 0.6,
+   "c": 29.2,
+   "salt": 0.2,
+   "k": 60.0,
+   "ca": 20.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01209",
+  "cat": "staple",
+  "name": "クロワッサン",
+  "state": "—",
+  "usual": "1個40g",
+  "usualG": 40.0,
+  "per100g": {
+   "kcal": 406.0,
+   "p": 6.5,
+   "f": 20.4,
+   "c": 51.5,
+   "salt": 1.4,
+   "k": 110.0,
+   "ca": 27.0
+  },
+  "note": ""
+ },
+ {
+  "id": "01034",
+  "cat": "staple",
+  "name": "ロールパン(スナックパン相当)",
+  "state": "—",
+  "usual": "1個30g",
+  "usualG": 30.0,
+  "per100g": {
+   "kcal": 309.0,
+   "p": 10.1,
+   "f": 9.0,
+   "c": 48.6,
+   "salt": 1.2,
+   "k": 110.0,
+   "ca": 44.0
+  },
+  "note": ""
+ },
+ {
   "id": "07107",
   "cat": "snack",
   "name": "バナナ",
@@ -1849,6 +1940,60 @@ const FOOD_DB = [
    "salt": 0.0,
    "k": 180.0,
    "ca": 9.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15070",
+  "cat": "snack",
+  "name": "クリームパン",
+  "state": "—",
+  "usual": "1個80g",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 286.0,
+   "p": 7.9,
+   "f": 7.4,
+   "c": 48.3,
+   "salt": 0.4,
+   "k": 120.0,
+   "ca": 57.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15071",
+  "cat": "snack",
+  "name": "ジャムパン",
+  "state": "—",
+  "usual": "1個80g",
+  "usualG": 80.0,
+  "per100g": {
+   "kcal": 285.0,
+   "p": 5.3,
+   "f": 3.9,
+   "c": 58.1,
+   "salt": 0.3,
+   "k": 84.0,
+   "ca": 20.0
+  },
+  "note": ""
+ },
+ {
+  "id": "15082",
+  "cat": "snack",
+  "name": "焼き菓子(マフィン・マドレーヌ相当)",
+  "state": "—",
+  "usual": "1個50g",
+  "usualG": 50.0,
+  "per100g": {
+   "kcal": 422.0,
+   "p": 5.8,
+   "f": 25.3,
+   "c": 48.0,
+   "salt": 0.6,
+   "k": 74.0,
+   "ca": 22.0
   },
   "note": ""
  },
@@ -2214,6 +2359,10 @@ const RICE_TABLE = {
   },
 };
 
+const MEALS = [
+  ["m1","朝ごはん"],["m2","昼ごはん"],["s1","間食①"],["s2","間食②"],["m3","夕ごはん"],["ot","その他"],
+];
+
 function idealWeight(heightCm){ return 22 * Math.pow(heightCm/100, 2); }
 
 /* 計算に使う体重: 目標体重入力 > (BMI25以上なら現体重の5%減) > 適正体重(BMI22) */
@@ -2251,7 +2400,7 @@ function targetsFor(p){
   };
 }
 
-function totalsFor(items){ // items: [{foodId, portions}]
+function totalsFor(items){ // items: [{foodId, portions, meal?}]
   const t = {kcal:0,p:0,f:0,c:0,salt:0,k:0,ca:0};
   for (const it of items){
     const fd = FOOD_DB.find(x => x.id === it.foodId);
@@ -2260,6 +2409,12 @@ function totalsFor(items){ // items: [{foodId, portions}]
     for (const key of Object.keys(t)) t[key] += fd.per100g[key] * g / 100;
   }
   return t;
+}
+
+function totalsByMeal(items){
+  const out = {};
+  for (const [mk] of MEALS) out[mk] = totalsFor(items.filter(i => (i.meal || "ot") === mk));
+  return out;
 }
 
 function totalUnits(t){ return Math.round(t.p / 3); } // 1単位=たんぱく質3g・1単位刻み
@@ -2309,11 +2464,32 @@ const CAT_LABELS = [
   ["staple","主食"],["snack","間食"],["drink","飲み物"],["seasoning","調味料"],
 ];
 let currentCat = "fish";
+let currentMeal = "m1";
 const todayKey = () => "eiyou_log_" + new Date().toISOString().slice(0,10);
 const store = {
   get(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } },
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
 };
+
+/* 食品イラスト（暫定＝絵文字。最終形はカードの手描きSVGと共通化予定） */
+const EMOJI_RULES = [
+  ["えび","🦐"],["たこ","🐙"],["かまぼこ","🍥"],["ちくわ","🍥"],["はんぺん","🍥"],["魚肉","🍥"],
+  ["ツナ","🥫"],["コンビーフ","🥫"],["しらす","🐟"],
+  ["卵","🥚"],["ささみ","🍗"],["鶏","🍗"],["ウインナー","🌭"],["ハム","🥓"],["ベーコン","🥓"],["焼き豚","🍖"],["豚","🐖"],["牛・","🥩"],
+  ["みそ","🍲"],["豆乳","🥛"],["納豆","🫘"],["きな粉","🫘"],
+  ["チーズ","🧀"],["アイス","🍨"],["ヨーグルト","🥣"],["牛乳","🥛"],["低脂肪乳","🥛"],
+  ["ごはん","🍚"],["もち","🍡"],["食パン","🍞"],["クリームパン","🥐"],["ジャムパン","🍞"],["クロワッサン","🥐"],["ロールパン","🥐"],
+  ["スパゲッティ","🍝"],["うどん","🍜"],["そうめん","🍜"],["中華めん","🍜"],["そば","🍜"],
+  ["バナナ","🍌"],["りんご","🍎"],["みかん","🍊"],["いちご","🍓"],["ぶどう","🍇"],
+  ["カステラ","🍰"],["せんべい","🍘"],["ビスケット","🍪"],["チョコ","🍫"],["どら焼","🥞"],["プリン","🍮"],["ようかん","🍡"],["ゼリー","🍧"],["焼き菓子","🧁"],
+  ["ジュース","🧃"],["コーラ","🥤"],["コーヒー","☕"],["スポーツ","🥤"],["ビール","🍺"],
+  ["しょうゆ","🫙"],["ぽん酢","🫙"],["食塩","🧂"],["マヨネーズ","🫙"],["サラダ油","🫗"],["バター","🧈"],["砂糖","🍬"],["ケチャップ","🍅"],["めんつゆ","🫗"],["だし","🍲"],["みりん","🍶"],["酢","🫙"],
+];
+const CAT_EMOJI = {fish:"🐟", meat:"🥩", soy:"🫘", dairy:"🥛", staple:"🍚", snack:"🍪", drink:"🥤", seasoning:"🧂"};
+function emojiFor(f){
+  for (const [kw, em] of EMOJI_RULES) if (f.name.includes(kw)) return em;
+  return CAT_EMOJI[f.cat] || "🍽";
+}
 
 function agree(){ store.set("eiyou_consent", true); document.getElementById("consent").classList.add("hide"); }
 
@@ -2369,6 +2545,12 @@ function fillProfileForm(p){
   document.querySelector(`input[name=activity][value="${p.activity}"]`).checked = true;
 }
 
+function renderMealTabs(){
+  document.getElementById("mealTabs").innerHTML = MEALS.map(
+    ([k,l]) => `<button class="${k===currentMeal?"on":""}" onclick="setMeal('${k}')">${l}</button>`).join("");
+}
+function setMeal(k){ currentMeal = k; renderMealTabs(); }
+
 function renderTabs(){
   document.getElementById("catTabs").innerHTML = CAT_LABELS.map(
     ([k,l]) => `<button class="${k===currentCat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
@@ -2384,59 +2566,75 @@ function renderFoodGrid(){
   const foods = FOOD_DB.filter(f => f.cat === currentCat);
   document.getElementById("foodGrid").innerHTML = foods.map(f =>
     `<button class="food-btn" onclick="addFood('${f.id}')">
-       <span class="fn">${f.name}</span>${f.state && f.state!=="—" ? `<span class="fs">${f.state}</span>`:""}
-       <div class="fu">${f.usual}　${unitsLabel(f)}</div>
+       <span class="em">${emojiFor(f)}</span>
+       <span><span class="fn">${f.name}</span>${f.state && f.state!=="—" ? `<span class="fs">${f.state}</span>`:""}
+       <div class="fu">${f.usual}　${unitsLabel(f)}</div></span>
      </button>`).join("");
 }
 
-function getLog(){ return store.get(todayKey(), []); }
+function getLog(){
+  const items = store.get(todayKey(), []);
+  let changed = false;
+  for (const i of items){ if (!i.meal){ i.meal = "ot"; changed = true; } }
+  if (changed) store.set(todayKey(), items);
+  return items;
+}
 function setLog(items){ store.set(todayKey(), items); renderLog(); }
 
 function addFood(id){
   const items = getLog();
-  const hit = items.find(i => i.foodId === id);
+  const hit = items.find(i => i.foodId === id && i.meal === currentMeal);
   if (hit) hit.portions = Math.round((hit.portions + 0.5)*2)/2;
-  else items.push({foodId:id, portions:1});
+  else items.push({foodId:id, portions:1, meal:currentMeal});
   setLog(items);
 }
-function bump(id, d){
+function bump(id, meal, d){
   let items = getLog();
-  const hit = items.find(i => i.foodId === id);
+  const hit = items.find(i => i.foodId === id && i.meal === meal);
   if (!hit) return;
   hit.portions = Math.round((hit.portions + d)*2)/2;
-  if (hit.portions <= 0) items = items.filter(i => i.foodId !== id);
+  if (hit.portions <= 0) items = items.filter(i => !(i.foodId === id && i.meal === meal));
   setLog(items);
 }
-function removeFood(id){ setLog(getLog().filter(i => i.foodId !== id)); }
+function removeFood(id, meal){ setLog(getLog().filter(i => !(i.foodId === id && i.meal === meal))); }
 
 function renderLog(){
   const items = getLog();
   const el = document.getElementById("logList");
   if (!items.length){
-    el.innerHTML = `<p style="color:var(--sub); font-size:14px;">まだ何も記録されていません。</p>`;
+    el.innerHTML = `<p style="color:var(--sub); font-size:14px;">まだ何も記録されていません。上の食事タブを選んで、食品をタップしてくださいね。</p>`;
   } else {
-    el.innerHTML = items.map(i => {
-      const fd = FOOD_DB.find(x => x.id === i.foodId);
-      const g = Math.round(fd.usualG * i.portions);
-      return `<div class="log-item">
-        <span class="ln">${fd.name} <small style="color:var(--sub)">×${i.portions}</small></span>
-        <span class="lg">${g} g</span>
-        <button onclick="bump('${i.foodId}',-0.5)">−</button>
-        <button onclick="bump('${i.foodId}',0.5)">＋</button>
-        <button onclick="removeFood('${i.foodId}')">✕</button>
-      </div>`;
+    el.innerHTML = MEALS.map(([mk, ml]) => {
+      const mi = items.filter(i => i.meal === mk);
+      if (!mi.length) return "";
+      const mt = totalsFor(mi);
+      const rows = mi.map(i => {
+        const fd = FOOD_DB.find(x => x.id === i.foodId);
+        const g = Math.round(fd.usualG * i.portions);
+        return `<div class="log-item">
+          <span class="em">${emojiFor(fd)}</span>
+          <span class="ln">${fd.name} <small style="color:var(--sub)">×${i.portions}</small></span>
+          <span class="lg">${g} g</span>
+          <button onclick="bump('${i.foodId}','${mk}',-0.5)">−</button>
+          <button onclick="bump('${i.foodId}','${mk}',0.5)">＋</button>
+          <button onclick="removeFood('${i.foodId}','${mk}')">✕</button>
+        </div>`;
+      }).join("");
+      return `<div class="meal-group"><h3>${ml}<small>${totalUnits(mt)}単位・${Math.round(mt.kcal/10)*10}kcal</small></h3>${rows}</div>`;
     }).join("");
   }
   const t = totalsFor(items);
   document.getElementById("stickySum").textContent =
-    `きょう：${totalUnits(t)}単位（たんぱく質${Math.round(t.p)}g）・${Math.round(t.kcal/10)*10}kcal`;
+    `1日合計：${totalUnits(t)}単位（たんぱく質${Math.round(t.p)}g）・${Math.round(t.kcal/10)*10}kcal`;
 }
 
 function renderResult(){
   const p = store.get("eiyou_profile", null);
   const body = document.getElementById("meters");
-  if (!p){ body.innerHTML = `<p>先に「わたし」タブで、あなたのめやすを計算してくださいね。</p>`; return; }
-  const t = totalsFor(getLog());
+  if (!p){ body.innerHTML = `<p>先に「わたし」タブで、あなたのめやすを計算してくださいね。</p>`;
+    document.getElementById("mealSum").innerHTML = ""; return; }
+  const items = getLog();
+  const t = totalsFor(items);
   const tg = targetsFor(p);
   const ms = metersFor(t, tg);
   const zoneJp = {ok:"だいたい良し", low:"すこし不足", high:"多めに注意"};
@@ -2450,10 +2648,22 @@ function renderResult(){
     </div>`;
   }).join("");
   document.getElementById("unitsVal").textContent = totalUnits(t) + "単位";
+
+  const byMeal = totalsByMeal(items);
+  const mainMeals = {m1:1, m2:1, m3:1};
+  document.getElementById("mealSum").innerHTML =
+    `<tr><th>食事</th><th>たんぱく質</th><th>単位</th><th>めやす</th></tr>` +
+    MEALS.map(([mk, ml]) => {
+      const mt = byMeal[mk];
+      if (mt.p < 0.05 && !(mk in mainMeals)) return "";
+      const goal = mk in mainMeals ? "5〜6単位" : "—";
+      return `<tr><td>${ml}</td><td>${Math.round(mt.p)} g</td><td><b>${totalUnits(mt)}</b></td><td style="color:var(--sub)">${goal}</td></tr>`;
+    }).join("");
+
   const lows = ms.filter(m => m.zone === "low").map(m => m.name);
   const highs = ms.filter(m => m.zone === "high").map(m => m.name);
   let adv = "";
-  if (!getLog().length){
+  if (!items.length){
     adv = "きょうの記録がまだのようです。まずは1食ぶんから、気軽に入れてみてくださいね。";
   } else if (!lows.length && !highs.length){
     adv = "きれいに整っています。この「だいたい良し」が続くことが、いちばんの財産です。完璧じゃなくていい、この調子で。";
@@ -2470,7 +2680,7 @@ function renderResult(){
   if (store.get("eiyou_consent", false)) document.getElementById("consent").classList.add("hide");
   const p = store.get("eiyou_profile", null);
   if (p){ fillProfileForm(p); renderTargets(p); }
-  renderTabs(); renderFoodGrid(); renderLog();
+  renderMealTabs(); renderTabs(); renderFoodGrid(); renderLog();
 })();
 </script>
 </body>
